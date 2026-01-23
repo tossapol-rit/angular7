@@ -1,0 +1,67 @@
+
+import { Injectable } from '@angular/core';
+import { ConfigService, DatabaseConfig } from './config.service';
+
+import * as mysql from 'mysql2/promise';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DatabaseService {
+
+  private pool: mysql.Pool | null = null;
+
+  constructor(private configService: ConfigService) {}
+
+  private async getPool(): Promise<mysql.Pool> {
+    if (!this.pool) {
+      const dbConfig = this.configService.getDatabaseConfig();
+      
+      if (!dbConfig) {
+        throw new Error('Database configuration not loaded');
+      }
+
+      this.pool = mysql.createPool({
+        host: dbConfig.host,
+        port: dbConfig.port,
+        database: dbConfig.database,
+        user: dbConfig.username,
+        password: dbConfig.password,
+        ssl: dbConfig.ssl ? {} : undefined,
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0
+      });
+
+      console.log(`MySQL pool created for ${dbConfig.host}:${dbConfig.port}/${dbConfig.database}`);
+    }
+    
+    return this.pool;
+  }
+
+  async query(sql: string, values?: any[]) {
+    const pool = await this.getPool();
+    const [rows] = await pool.execute(sql, values);
+    return rows;
+  }
+
+  async close() {
+    if (this.pool) {
+      await this.pool.end();
+      this.pool = null;
+    }
+  }
+
+  async healthCheck(): Promise<boolean> {
+    try {
+      await this.query('SELECT 1');
+      return true;
+    } catch (error) {
+      console.error('Database health check failed:', error);
+      return false;
+    }
+  }
+
+}
+

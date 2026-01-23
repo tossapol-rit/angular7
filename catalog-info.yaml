@@ -1,0 +1,27 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: angular7
+  description: test
+  annotations:
+    github.com/project-slug: tossapol-rit/angular7
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - angular
+    - angular-18
+    - mysql
+    - vault
+spec:
+  type: website
+  lifecycle: experimental
+  owner: user:guest
+  system: examples
+  dependsOn:
+    - resource:default/angular7-database
+    - resource:default/angular7-cache
+    - resource:default/angular7-storage
+    - component:default/angular7-api
+    - component:default/angular7-auth
+  consumesApis:
+    - angular7-rest-api
+    - angular7-auth-api

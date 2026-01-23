@@ -1,0 +1,9 @@
+site_name: angular7
+site_description: test
+
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+
+plugins:
+  - techdocs-core

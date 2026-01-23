@@ -1,0 +1,26 @@
+export const environment = {
+  production: true,
+  environment: 'production',
+  vaultEnabled: true,
+  
+  // Backend API endpoints - should be configured via deployment
+  apiUrl: '/api',
+  
+  // All sensitive configuration should come from ConfigService
+  // which fetches from backend API that connects to Vault
+  
+
+  // Database configuration placeholder
+  // Actual values loaded from Vault via ConfigService
+  database: {
+    type: 'mysql',
+    // All connection details loaded at runtime from Vault
+  },
+
+
+  // Feature flags
+  features: {
+    enableLogging: false,
+    enableDebug: false
+  }
+};
